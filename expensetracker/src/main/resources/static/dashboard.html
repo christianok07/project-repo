@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker Dashboard</title>
+    <style>
+        :root {
+            --dark-green: #001B15;
+            --medium-green: #043316;
+            --accent-red: #6A1416;
+            --deep-red: #51030A;
+            --text-light: rgba(255, 255, 255, 0.95);
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --success-green: #22c55e;
+            --warning-yellow: #f59e0b;
+            --danger-red: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-green), var(--medium-green));
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(106, 20, 22, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(81, 3, 10, 0.08) 0%, transparent 50%),
+                linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.02) 42%, transparent 44%),
+                linear-gradient(-45deg, transparent 40%, rgba(255, 255, 255, 0.02) 42%, transparent 44%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-title {
+            color: var(--text-light);
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, var(--text-light), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        /* Key Metrics Section */
+        .metrics-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .metric-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 27, 21, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 27, 21, 0.4);
+        }
+
+        .metric-card:hover::before {
+            left: 100%;
+        }
+
+        .metric-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .metric-icon.income { background: linear-gradient(135deg, var(--success-green), #16a34a); }
+        .metric-icon.expense { background: linear-gradient(135deg, var(--accent-red), var(--deep-red)); }
+        .metric-icon.budget { background: linear-gradient(135deg, var(--warning-yellow), #d97706); }
+        .metric-icon.savings { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            color: var(--text-light);
+            font-size: 32px;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Main Content Grid */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 35px rgba(0, 27, 21, 0.3);
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .panel-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-red), var(--deep-red));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .panel-title {
+            color: var(--text-light);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-light);
+            font-size: 16px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-red);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 4px rgba(106, 20, 22, 0.15);
+        }
+
+        .form-select option {
+            background: var(--medium-green);
+            color: var(--text-light);
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-red), var(--deep-red));
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 20px rgba(106, 20, 22, 0.3);
+        }
+
+        .btn-add:hover {
+            background: linear-gradient(135deg, var(--deep-red), #3d0207);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(106, 20, 22, 0.4);
+        }
+
+        .btn-add:active {
+            transform: translateY(-1px);
+        }
+
+        /* Transaction List */
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .transaction-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .transaction-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .transaction-list::-webkit-scrollbar-thumb {
+            background: var(--accent-red);
+            border-radius: 3px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-type {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .transaction-type.income { color: var(--success-green); }
+        .transaction-type.expense { color: var(--accent-red); }
+
+        .transaction-description {
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .transaction-category {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .transaction-amount.income { color: var(--success-green); }
+        .transaction-amount.expense { color: var(--accent-red); }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 40px 0;
+        }
+
+        /* Analytics Section */
+        .analytics-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 35px rgba(0, 27, 21, 0.3);
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        .analytics-empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 60px 20px;
+        }
+
+        .analytics-empty-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-red), var(--deep-red));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            opacity: 0.7;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-section {
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 20px;
+            }
+
+            .dashboard-title {
+                font-size: 32px;
+            }
+
+            .panel {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-container {
+                padding: 15px;
+            }
+
+            .metrics-section {
+                grid-template-columns: 1fr;
+            }
+
+            .metric-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Expense Tracker</h1>
+        <p class="dashboard-subtitle">Take control of your finances with smart insights</p>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="metrics-section">
+        <div class="metric-card">
+            <div class="metric-icon income">💰</div>
+            <div class="metric-label">Monthly Income</div>
+            <div class="metric-value" id="monthlyIncome">$0.00</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-icon expense">💸</div>
+            <div class="metric-label">Monthly Expenses</div>
+            <div class="metric-value" id="monthlyExpenses">$0.00</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-icon budget">🎯</div>
+            <div class="metric-label">Remaining Budget</div>
+            <div class="metric-value" id="remainingBudget">$0.00</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-icon savings">📈</div>
+            <div class="metric-label">Savings Rate</div>
+            <div class="metric-value" id="savingsRate">0%</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Transaction Form -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-icon">➕</div>
+                <h2 class="panel-title">Add Transaction</h2>
+            </div>
+
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label class="form-label" for="type">Transaction Type</label>
+                    <select id="type" class="form-select" required>
+                        <option value="">Select type...</option>
+                        <option value="Income">Income</option>
+                        <option value="Expense">Expense</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="amount">Amount</label>
+                    <input type="number" id="amount" class="form-input" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="category">Category</label>
+                    <select id="category" class="form-select" required>
+                        <option value="">Select category...</option>
+                        <option value="Food & Dining">Food & Dining</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Bills & Utilities">Bills & Utilities</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="description">Description</label>
+                    <input type="text" id="description" class="form-input" placeholder="Brief description..." required>
+                </div>
+
+                <button type="submit" class="btn-add">
+                    <span id="submitText">Add Transaction</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-icon">📋</div>
+                <h2 class="panel-title">Recent Transactions</h2>
+            </div>
+
+            <div class="transaction-list" id="transactionList">
+                <div class="empty-state">No transactions yet.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Section -->
+    <div class="analytics-section">
+        <div class="panel-header">
+            <div class="panel-icon">📊</div>
+            <h2 class="panel-title">Spending Analysis</h2>
+        </div>
+
+        <div class="analytics-empty">
+            <div class="analytics-empty-icon">📈</div>
+            <h3 style="color: var(--text-light); margin-bottom: 10px;">Coming Soon</h3>
+            <p>Add some transactions to see your spending patterns and insights.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let transactions = [];
+    const userId = localStorage.getItem('currentUserId') || '1';
+
+    // Load initial data
+    document.addEventListener('DOMContentLoaded', function() {
+        loadTransactions();
+    });
+
+    // Form submission
+    document.getElementById('transactionForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const submitBtn = e.target.querySelector('.btn-add');
+        const submitText = document.getElementById('submitText');
+        const originalText = submitText.textContent;
+
+        submitText.textContent = 'Adding...';
+        submitBtn.disabled = true;
+
+        const transactionData = {
+            name: document.getElementById('description').value,
+            amount: parseFloat(document.getElementById('amount').value),
+            category: document.getElementById('category').value.toUpperCase().replace(/[^A-Z]/g, '_'),
+            date: new Date().toISOString().split('T')[0],
+            user: { id: userId }
+        };
+
+        // Add to backend
+        fetch('http://localhost:8080/expenses', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(transactionData),
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            } else {
+                throw new Error('Failed to add transaction');
+            }
+        })
+        .then(data => {
+            console.log('Transaction added:', data);
+            loadTransactions(); // Reload transactions
+            e.target.reset(); // Clear form
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error adding transaction. Please try again.');
+        })
+        .finally(() => {
+            submitText.textContent = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Load transactions from backend
+    function loadTransactions() {
+        fetch(`http://localhost:8080/expenses/user/${userId}`)
+            .then(response => response.json())
+            .then(data => {
+                transactions = data;
+                updateUI();
+            })
+            .catch(error => {
+                console.error('Error loading transactions:', error);
+                updateUI(); // Update with empty data
+            });
+    }
+
+    // Update UI with current data
+    function updateUI() {
+        updateMetrics();
+        updateTransactionList();
+    }
+
+    // Update key metrics
+    function updateMetrics() {
+        const currentDate = new Date();
+        const currentMonth = currentDate.getMonth();
+        const currentYear = currentDate.getFullYear();
+
+        // Filter transactions for current month
+        const currentMonthTransactions = transactions.filter(t => {
+            const transactionDate = new Date(t.date);
+            return transactionDate.getMonth() === currentMonth &&
+                   transactionDate.getFullYear() === currentYear;
+        });
+
+        // Calculate metrics (treating all transactions as expenses for now)
+        const monthlyExpenses = currentMonthTransactions.reduce((sum, t) => sum + t.amount, 0);
+        const monthlyIncome = parseFloat(localStorage.getItem('userMonthlyIncome')) || 0;
+        const remainingBudget = monthlyIncome - monthlyExpenses;
+        const savingsRate = monthlyIncome > 0 ? ((monthlyIncome - monthlyExpenses) / monthlyIncome * 100) : 0;
+
+        // Update display
+        document.getElementById('monthlyIncome').textContent = `$${monthlyIncome.toFixed(2)}`;
+        document.getElementById('monthlyExpenses').textContent = `$${monthlyExpenses.toFixed(2)}`;
+        document.getElementById('remainingBudget').textContent = `$${remainingBudget.toFixed(2)}`;
+        document.getElementById('savingsRate').textContent = `${Math.max(0, savingsRate).toFixed(1)}%`;
+
+        // Color coding for remaining budget
+        const remainingBudgetElement = document.getElementById('remainingBudget');
+        if (remainingBudget < 0) {
+            remainingBudgetElement.style.color = 'var(--danger-red)';
+        } else {
+            remainingBudgetElement.style.color = 'var(--text-light)';
+        }
+    }
+
+    // Update transaction list
+    function updateTransactionList() {
+        const listContainer = document.getElementById('transactionList');
+
+        if (transactions.length === 0) {
+            listContainer.innerHTML = '<div class="empty-state">No transactions yet.</div>';
+            return;
+        }
+
+        // Sort by date (most recent first)
+        const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        listContainer.innerHTML = sortedTransactions.map(transaction => `
+            <div class="transaction-item">
+                <div class="transaction-info">
+                    <div class="transaction-type expense">Expense</div>
+                    <div class="transaction-description">${transaction.name}</div>
+                    <div class="transaction-category">${transaction.category.replace(/_/g, ' ')}</div>
+                </div>
+                <div class="transaction-amount expense">-$${transaction.amount.toFixed(2)}</div>
+            </div>
+        `).join('');
+    }
+
+    // Get user's monthly income from localStorage (set during financial setup)
+    window.addEventListener('load', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const userIncome = urlParams.get('income') || localStorage.getItem('userMonthlyIncome');
+        if (userIncome) {
+            localStorage.setItem('userMonthlyIncome', userIncome);
+        }
+    });
+</script>
+</body>
+</html>

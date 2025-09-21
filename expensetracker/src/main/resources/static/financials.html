@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financial Setup - Complete Your Profile</title>
+  <style>
+    :root {
+        --dark-green: #001B15;
+        --medium-green: #043316;
+        --accent-red: #6A1416;
+        --deep-red: #51030A;
+        --text-light: rgba(255, 255, 255, 0.95);
+        --text-muted: rgba(255, 255, 255, 0.7);
+        --glass-bg: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, var(--dark-green), var(--medium-green));
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Leaf vein pattern overlay */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image:
+            radial-gradient(circle at 20% 30%, rgba(106, 20, 22, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(81, 3, 10, 0.1) 0%, transparent 50%),
+            linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.02) 42%, transparent 44%),
+            linear-gradient(-45deg, transparent 40%, rgba(255, 255, 255, 0.02) 42%, transparent 44%);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .setup-container {
+        background: var(--glass-bg);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 50px;
+        width: 100%;
+        max-width: 480px;
+        box-shadow:
+            0 25px 50px rgba(0, 27, 21, 0.4),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        animation: slideIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        z-index: 2;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .progress-bar {
+        display: none;
+    }
+
+    .setup-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .step-indicator {
+        color: var(--accent-red);
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+    }
+
+    .setup-title {
+        color: var(--text-light);
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        background: linear-gradient(135deg, var(--text-light), var(--text-muted));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .setup-subtitle {
+        color: var(--text-muted);
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.5;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .form-group {
+        margin-bottom: 32px;
+        position: relative;
+    }
+
+    .form-label {
+        display: block;
+        color: var(--text-light);
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        letter-spacing: 0.3px;
+    }
+
+    .form-description {
+        color: var(--text-muted);
+        font-size: 13px;
+        margin-bottom: 10px;
+        line-height: 1.4;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .currency-symbol {
+        position: absolute;
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 18px;
+        font-weight: 600;
+        pointer-events: none;
+        z-index: 3;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 20px 24px 20px 50px;
+        border: 2px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-light);
+        font-size: 18px;
+        font-weight: 500;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(8px);
+    }
+
+    .form-input::placeholder {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--accent-red);
+        background: rgba(255, 255, 255, 0.12);
+        box-shadow:
+            0 0 0 4px rgba(106, 20, 22, 0.15),
+            0 8px 25px rgba(106, 20, 22, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .form-input:hover:not(:focus) {
+        border-color: rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .input-hint {
+        display: flex;
+        align-items: center;
+        margin-top: 8px;
+        color: var(--text-muted);
+        font-size: 12px;
+    }
+
+    .hint-icon {
+        width: 14px;
+        height: 14px;
+        margin-right: 6px;
+        opacity: 0.7;
+    }
+
+    .button-group {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 40px;
+    }
+
+    .btn {
+        padding: 20px 32px;
+        border: none;
+        border-radius: 16px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        position: relative;
+        overflow: hidden;
+        font-family: inherit;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.6s;
+    }
+
+    .btn:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent-red), var(--deep-red));
+        color: white;
+        box-shadow:
+            0 12px 24px rgba(106, 20, 22, 0.35),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--deep-red), #3d0207);
+        transform: translateY(-4px);
+        box-shadow:
+            0 16px 32px rgba(106, 20, 22, 0.45),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-primary:active {
+        transform: translateY(-2px);
+        box-shadow:
+            0 8px 16px rgba(106, 20, 22, 0.35),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-light);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.4);
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .loading {
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    .validation-message {
+        margin-top: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        display: none;
+    }
+
+    .validation-message.error {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+    }
+
+    .validation-message.success {
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #86efac;
+    }
+
+    /* Hidden field for user ID */
+    .hidden-field {
+        display: none;
+    }
+
+    @media (max-width: 480px) {
+        .setup-container {
+            padding: 35px 25px;
+            margin: 15px;
+            max-width: 100%;
+        }
+
+        .setup-title {
+            font-size: 28px;
+        }
+
+        .form-input {
+            padding: 18px 20px 18px 45px;
+            font-size: 16px;
+        }
+
+        .currency-symbol {
+            left: 20px;
+            font-size: 16px;
+        }
+
+        .btn {
+            padding: 18px 28px;
+            font-size: 15px;
+        }
+    }
+  </style>
+</head>
+<body>
+<div class="setup-container">
+  <div class="setup-header">
+    <h1 class="setup-title">Complete Your Profile</h1>
+    <p class="setup-subtitle">Let's set up your financial information to get personalized budgeting recommendations.</p>
+  </div>
+
+  <form id="financialSetupForm">
+    <!-- Hidden field to store user ID (will be set from URL params or storage) -->
+    <input type="hidden" id="userId" name="userId" class="hidden-field">
+
+    <div class="form-group">
+      <label class="form-label" for="monthlyIncome">Monthly Income</label>
+      <p class="form-description">Enter your total monthly income from all sources (salary, side hustles, investments, etc.)</p>
+      <div class="input-wrapper">
+        <span class="currency-symbol">$</span>
+        <input
+                type="number"
+                id="monthlyIncome"
+                name="monthlyIncome"
+                class="form-input"
+                placeholder="3,500"
+                min="0"
+                step="0.01"
+                required
+        >
+      </div>
+      <div class="input-hint">
+        <svg class="hint-icon" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+          <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+        </svg>
+        This helps us calculate your recommended budget allocations
+      </div>
+      <div class="validation-message" id="incomeValidation"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="totalSpendingLimit">Monthly Spending Limit</label>
+      <p class="form-description">Set a comfortable spending limit for discretionary expenses (entertainment, dining out, shopping, etc.)</p>
+      <div class="input-wrapper">
+        <span class="currency-symbol">$</span>
+        <input
+                type="number"
+                id="totalSpendingLimit"
+                name="totalSpendingLimit"
+                class="form-input"
+                placeholder="1,200"
+                min="0"
+                step="0.01"
+                required
+        >
+      </div>
+      <div class="input-hint">
+        <svg class="hint-icon" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+          <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+        </svg>
+        We recommend 20-30% of your income for flexible spending
+      </div>
+      <div class="validation-message" id="limitValidation"></div>
+    </div>
+
+    <div class="button-group">
+      <button type="submit" class="btn btn-primary">
+        <span class="btn-text">Complete Setup</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Get user ID from URL params or localStorage
+  const urlParams = new URLSearchParams(window.location.search);
+  let userId = urlParams.get('userId') || localStorage.getItem('currentUserId');
+
+  // For testing, you can comment out this check or set a default user ID
+  if (!userId) {
+    // TEMPORARY: Set a default user ID for testing (replace with actual user ID)
+    userId = "1"; // Change this to an actual user ID from your database
+    console.warn('No user ID found, using default ID for testing:', userId);
+  }
+
+  document.getElementById('userId').value = userId;
+
+  // Form validation and submission
+  document.getElementById('financialSetupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value);
+      const totalSpendingLimit = parseFloat(document.getElementById('totalSpendingLimit').value);
+      const currentUserId = document.getElementById('userId').value;
+
+      // Validation
+      let isValid = true;
+
+      // Clear previous validations
+      document.getElementById('incomeValidation').style.display = 'none';
+      document.getElementById('limitValidation').style.display = 'none';
+
+      if (!monthlyIncome || monthlyIncome <= 0) {
+          showValidation('incomeValidation', 'Please enter a valid monthly income', 'error');
+          isValid = false;
+      }
+
+      if (!totalSpendingLimit || totalSpendingLimit <= 0) {
+          showValidation('limitValidation', 'Please enter a valid spending limit', 'error');
+          isValid = false;
+      }
+
+      if (totalSpendingLimit > monthlyIncome) {
+          showValidation('limitValidation', 'Spending limit cannot exceed monthly income', 'error');
+          isValid = false;
+      }
+
+      if (isValid) {
+          const submitBtn = e.target.querySelector('.btn-primary');
+          const btnText = submitBtn.querySelector('.btn-text');
+          const originalText = btnText.textContent;
+
+          btnText.textContent = 'Saving...';
+          submitBtn.disabled = true;
+          submitBtn.classList.add('loading');
+
+          // Prepare update data
+          const updateData = {
+              monthlyIncome: monthlyIncome,
+              totalSpendingLimit: totalSpendingLimit
+          };
+
+          // Send PUT request to update user financial info
+          fetch(`http://localhost:8080/api/users/${currentUserId}`, {
+              method: 'PUT',
+              headers: {
+                  'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(updateData),
+          })
+          .then(response => {
+              if (response.ok) {
+                  return response.json();
+              } else {
+                  throw new Error(`Update failed: ${response.status}`);
+              }
+          })
+          .then(data => {
+              alert('Financial setup completed successfully!');
+              console.log('Updated user data:', data);
+              // Redirect to dashboard or main app
+              // window.location.href = 'dashboard.html';
+          })
+          .catch(error => {
+              console.error('Financial setup error:', error);
+              alert('Error updating financial information. Please try again.');
+          })
+          .finally(() => {
+              btnText.textContent = originalText;
+              submitBtn.disabled = false;
+              submitBtn.classList.remove('loading');
+          });
+      }
+  });
+
+  // Real-time validation and formatting
+  const inputs = document.querySelectorAll('.form-input');
+  inputs.forEach(input => {
+      input.addEventListener('focus', function() {
+          this.parentElement.parentElement.style.transform = 'scale(1.02)';
+          this.parentElement.parentElement.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+      });
+
+      input.addEventListener('blur', function() {
+          this.parentElement.parentElement.style.transform = 'scale(1)';
+      });
+
+      // Format numbers with commas as user types
+      input.addEventListener('input', function() {
+          if (this.value.length > 0) {
+              this.style.borderColor = 'rgba(106, 20, 22, 0.6)';
+
+              // Real-time validation
+              const value = parseFloat(this.value);
+              if (value > 0) {
+                  const validationId = this.id === 'monthlyIncome' ? 'incomeValidation' : 'limitValidation';
+                  document.getElementById(validationId).style.display = 'none';
+              }
+          } else {
+              this.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+          }
+      });
+  });
+
+  // Cross-field validation
+  document.getElementById('totalSpendingLimit').addEventListener('blur', function() {
+      const income = parseFloat(document.getElementById('monthlyIncome').value);
+      const limit = parseFloat(this.value);
+
+      if (income > 0 && limit > 0) {
+          const percentage = (limit / income) * 100;
+          if (percentage > 50) {
+              showValidation('limitValidation', `That's ${percentage.toFixed(0)}% of your income. Consider a lower amount for better savings.`, 'error');
+          } else if (percentage < 10) {
+              showValidation('limitValidation', 'That seems quite conservative. You might want to allow more flexibility.', 'success');
+          } else {
+              showValidation('limitValidation', `Perfect! That's ${percentage.toFixed(0)}% of your income.`, 'success');
+          }
+      }
+  });
+
+  function showValidation(elementId, message, type) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.className = `validation-message ${type}`;
+      element.style.display = 'block';
+
+      if (type === 'success') {
+          setTimeout(() => {
+              element.style.display = 'none';
+          }, 3000);
+      }
+  }
+</script>
+</body>
+</html>
